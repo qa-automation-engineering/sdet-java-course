@@ -1,4 +1,3 @@
-lab/target/
 .tools/
+lab/target/
 __pycache__/
-*.pyc

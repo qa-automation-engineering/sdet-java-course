@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: OrderLab API
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 100}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: {type: integer, minimum: 1, maximum: 100}
+      responses:
+        '201':
+          description: Created or replayed order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400': {description: Invalid request}
+        '409': {description: Insufficient stock or idempotency conflict}
+        '413': {description: Request exceeds 8192 bytes}
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, quantity, total, status]
+      properties:
+        id: {type: string, format: uuid}
+        quantity: {type: integer, minimum: 1, maximum: 100}
+        total: {type: integer, minimum: 100}
+        status: {type: string, enum: [RESERVED, PAID, CANCELLED]}
+        paymentId: {type: string, nullable: true}
